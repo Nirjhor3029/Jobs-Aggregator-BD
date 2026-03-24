@@ -96,45 +96,34 @@ class BdjobsService {
       try {
         logger.debug(`Processing: ${page.page_url}`);
         
-        const links = await bdjobsScraper.crawlJobLinks(page.page_url);
+        const links = await bdjobsPlaywrightScraper.getLinks(page.page_url);
         
         await pageService.updatePageStatus(page.page_url, PAGE_STATUS.VISITED, {
-          links_found: links
+          links_found: links.map(l => l.href)
         });
 
         for (const link of links) {
           try {
-            const isReachable = await bdjobsScraper.checkLinkReachability(link);
-            if (!isReachable) continue;
+            if (!link.isCategory && !link.isJobDetail) continue;
 
-            const exists = await pageService.pageExists(link);
+            const exists = await pageService.pageExists(link.href);
             if (exists) continue;
-
-            const pageContent = await bdjobsScraper.getPageContent(link);
-            const pageType = determinePageType(link, pageContent);
 
             const { created } = await pageService.createPage({
               job_portal: JOB_PORTALS.BDJOBS,
-              page_url: link,
+              page_url: link.href,
+              page_title: link.text,
               status: PAGE_STATUS.NOT_VISITED,
-              page_type: pageType
+              page_type: link.isCategory ? PAGE_TYPE.CATEGORY : PAGE_TYPE.JOB_DETAIL
             });
 
             if (created) {
               newLinksFound++;
-              logger.debug(`Found new page: ${link} (${pageType})`);
-            }
-
-            if (pageType === PAGE_TYPE.SALARY_DETAILS) {
-              await jobDetailsPageService.create({
-                job_portal: JOB_PORTALS.BDJOBS,
-                page_url: link,
-                status: PAGE_STATUS.NOT_VISITED
-              });
+              logger.debug(`Found new page: ${link.href} (${link.category})`);
             }
 
           } catch (linkError) {
-            logger.error(`Error processing link ${link}:`, linkError);
+            logger.error(`Error processing link ${link.href}:`, linkError);
           }
           
           await new Promise(resolve => setTimeout(resolve, CRAWL_LIMITS.REQUEST_DELAY_MS / 2));
@@ -189,38 +178,38 @@ class BdjobsService {
       try {
         logger.debug(`Crawling category page: ${page.page_url}`);
         
-        const links = await bdjobsScraper.crawlJobLinks(page.page_url);
+        const links = await bdjobsPlaywrightScraper.getLinks(page.page_url);
         
         await pageService.updatePageStatus(page.page_url, PAGE_STATUS.VISITED, {
-          links_found: links
+          links_found: links.map(l => l.href)
         });
 
         for (const link of links) {
           try {
-            if (!isJobDetailsPage(link)) continue;
+            if (!isJobDetailsPage(link.href)) {
+              logger.debug(`Skipping non-job-details link: ${link.href}`);
+              continue;
+            }
 
-            const exists = await jobDetailsPageService.exists(link);
+            const exists = await jobDetailsPageService.exists(link.href);
             if (exists) {
               skippedDuplicate++;
               continue;
             }
 
-            const isReachable = await bdjobsScraper.checkLinkReachability(link);
-            if (!isReachable) continue;
-
             const { created } = await jobDetailsPageService.create({
               job_portal: JOB_PORTALS.BDJOBS,
-              page_url: link,
+              page_url: link.href,
               status: PAGE_STATUS.NOT_VISITED
             });
 
             if (created) {
               newJobDetailsFound++;
-              logger.debug(`Found new job details page: ${link}`);
+              logger.debug(`Found new job details page: ${link.href}`);
             }
 
           } catch (linkError) {
-            logger.error(`Error processing link ${link}:`, linkError);
+            logger.error(`Error processing link ${link.href}:`, linkError);
           }
           
           await new Promise(resolve => setTimeout(resolve, CRAWL_LIMITS.REQUEST_DELAY_MS / 2));

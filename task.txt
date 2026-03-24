@@ -1,2 +1,2 @@
-now the problem is when visit page 'https://bdjobs.com/h/jobs?lang=en' like this at 1st glance there will be no data so my scrapper can not find any links.
-it appears lately
+great this time it works and collect some urls too. but it has more urls it collect so less. example : https://bdjobs.com/h/jobs?lang=en&log=stats that page have 4107 jobs but collect only 50 jobs .
+may be the reason can be the pagination. so try to resolve it

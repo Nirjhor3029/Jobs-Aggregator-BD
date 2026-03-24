@@ -12,7 +12,23 @@ const CATEGORY_PATTERNS = [
   'Part time Jobs',
   'Overseas Jobs',
   'Work From Home',
-  'Fresher Jobs'
+  'Fresher Jobs',
+  'Walk in Interview',
+  'Govt Jobs',
+  'Private Jobs',
+  'Ngo Jobs',
+  'Bank Jobs',
+  'Teaching Jobs',
+  'Medical Jobs',
+  'Engineering Jobs',
+  'Marketing Jobs',
+  'Sales Jobs',
+  'Accounting Jobs',
+  'IT Jobs',
+  'HR Jobs',
+  'Logistics Jobs',
+  'Retail Jobs',
+  'Hospitality Jobs'
 ];
 
 // Pattern for job detail pages
@@ -24,7 +40,7 @@ function isCategoryPage(text) {
 }
 
 function isJobDetailPage(url) {
-  return url.includes(JOB_DETAIL_PATTERN);
+  return url.includes(JOB_DETAIL_PATTERN) || url.includes('/h/details/');
 }
 
 async function getLinks(url = 'https://bdjobs.com/h/') {
@@ -35,8 +51,32 @@ async function getLinks(url = 'https://bdjobs.com/h/') {
     console.log(`Loading ${url}...`);
     await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
     
-    // Wait a bit for any dynamic content
+    // Wait for dynamic content to load
+    await page.waitForTimeout(3000);
+    
+    // Scroll down to trigger lazy loading
+    await page.evaluate(() => {
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    
+    // Wait for more content after scrolling
     await page.waitForTimeout(2000);
+    
+    // Scroll up and down multiple times to load all lazy content
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => {
+        window.scrollBy(0, window.innerHeight);
+      });
+      await page.waitForTimeout(1000);
+    }
+    
+    // Scroll back to top
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    
+    // Wait a bit more
+    await page.waitForTimeout(1000);
     
     // Get all links
     const links = await page.evaluate(() => {

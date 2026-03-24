@@ -1,17 +1,4 @@
-Done-List:
-
-1.
-ok not working.
-we will do slowly this time.
-
-give me a simple ui where whene i click a button 
-you https://bdjobs.com/h/ just load a page in playwright and grab all the links and show me.
-
-2.
-now lets make a pattern recognition script. when we crawl and collect the url if the titles have 'Job' or 'LIVE JOBS' or 'VACANCIES' or 'NEW JOBS'or 'Deadline Tomorrow' or 'Internship Opportunity' or 'Contractual Jobs' or 'Part time Jobs' or  'Overseas Jobs' or 'Work From Home' or 'Fresher Jobs' 
-may be they are categories. so we can put them in array for matching and keep/store all the url pages collections with the status [no visited]
-
-and if we found any url with 'https://hotjobs.bdjobs.com/jobs' that type store them in 'jobdetailspages' collection 
-
-New-Task:
-1. you found 16 Category Pages but why you store 171 data in pages collection? 
+upto now that projects works so great.
+now i see you don't follow professional structure kindly keep all the functionality same and make the project just like a professional expeirneced developer do.
+make moduler based scalable and more production level project.
+but remember functionality must keep same

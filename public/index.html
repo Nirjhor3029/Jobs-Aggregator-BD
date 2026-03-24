@@ -231,6 +231,16 @@
         // Load jobs on page load
         loadJobs();
 
+        async function loadJobs() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                document.getElementById('linksCount').textContent = data.totalJobs || 0;
+            } catch (e) {
+                console.error('Error loading stats:', e);
+            }
+        }
+
 
 
 

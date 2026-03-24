@@ -1,3 +1,8 @@
+so now give me another button besides http://localhost:3002/ her category & store's named "process the category page"
+
+when i click that page it will 
+
+
 ok keep the PRD in your mind but do task as my instructions
 1. give me a button for crawl bdjobs. when i click 
 go to the link https://bdjobs.com/h/ and collect all the link/<a> / anchor tag href and store them into db the collection can be named as "pages" or as your wish. and fields need job_portal (bdjobs: it will help for filter), page_url & status (default 'not_visited')
@@ -7,3 +12,24 @@ go to the link https://bdjobs.com/h/ and collect all the link/<a> / anchor tag h
 5. if the page is salary details page then store the links to job_details_pages with status (not_visited). we will visit them later on and scrap the data (but this is not now task)
 
 so we are planning to make a bdjobs crawler only.
+
+
+
+
+Done-List:
+
+1.
+ok not working.
+we will do slowly this time.
+
+give me a simple ui where whene i click a button 
+you https://bdjobs.com/h/ just load a page in playwright and grab all the links and show me.
+
+2.
+now lets make a pattern recognition script. when we crawl and collect the url if the titles have 'Job' or 'LIVE JOBS' or 'VACANCIES' or 'NEW JOBS'or 'Deadline Tomorrow' or 'Internship Opportunity' or 'Contractual Jobs' or 'Part time Jobs' or  'Overseas Jobs' or 'Work From Home' or 'Fresher Jobs' 
+may be they are categories. so we can put them in array for matching and keep/store all the url pages collections with the status [no visited]
+
+and if we found any url with 'https://hotjobs.bdjobs.com/jobs' that type store them in 'jobdetailspages' collection 
+
+New-Task:
+1. you found 16 Category Pages but why you store 171 data in pages collection? 

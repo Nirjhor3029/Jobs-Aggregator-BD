@@ -1,4 +1,0 @@
-upto now that projects works so great.
-now i see you don't follow professional structure kindly keep all the functionality same and make the project just like a professional expeirneced developer do.
-make moduler based scalable and more production level project.
-but remember functionality must keep same

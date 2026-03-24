@@ -213,6 +213,18 @@
                 <button class="crawl-btn" id="categorizeBdjobs" onclick="categorizeBdjobs()" style="margin-top: 10px; background: #2196F3;">
                     Categorize & Store
                 </button>
+                <button class="crawl-btn" id="crawlCategoryPages" onclick="crawlCategoryPages()" style="margin-top: 10px; background: #9C27B0;">
+                    Crawl Category Pages
+                </button>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <div style="font-size: 14px; color: #666; margin-bottom: 10px;">Testing Scripts:</div>
+                    <button class="crawl-btn" id="resetCategoryPages" onclick="resetCategoryPages()" style="margin-top: 5px; background: #FF5722; font-size: 12px; padding: 8px 15px;">
+                        Reset Category Pages
+                    </button>
+                    <button class="crawl-btn" id="resetJobDetailsPages" onclick="resetJobDetailsPages()" style="margin-top: 5px; background: #E91E63; font-size: 12px; padding: 8px 15px; margin-left: 5px;">
+                        Reset Job Details Pages
+                    </button>
+                </div>
                 <div class="status" id="bdjobs-status" style="display: none;"></div>
             </div>
         </div>
@@ -345,11 +357,70 @@
                             <div style="color: #666;">Already Existed</div>
                         </div>
                     </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        async function crawlCategoryPages() {
+            const btn = document.getElementById('crawlCategoryPages');
+            const status = document.getElementById('bdjobs-status');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Crawling...';
+            btn.classList.add('loading');
+            
+            status.style.display = 'block';
+            status.className = 'status info';
+            status.textContent = 'Crawling category pages for job detail URLs...';
+
+            try {
+                const res = await fetch('/api/crawl/bdjobs/crawl/category-pages', {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    status.className = 'status success';
+                    status.textContent = data.message;
+                    
+                    showCrawlCategorySummary(data);
+                } else {
+                    status.className = 'status error';
+                    status.textContent = data.error || 'Crawl failed';
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = 'Error: ' + error.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Crawl Category Pages';
+                btn.classList.remove('loading');
+            }
+        }
+
+        function showCrawlCategorySummary(data) {
+            const container = document.getElementById('jobsContainer');
+            
+            let html = `
+                <div style="padding: 20px;">
+                    <h3>Crawl Category Pages Results</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div style="padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold; color: #1976d2;">${data.processed}</div>
+                            <div style="color: #666;">Category Pages Processed</div>
+                        </div>
+                        <div style="padding: 15px; background: #e8f5e9; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold; color: #2e7d32;">${data.newJobDetailsFound}</div>
+                            <div style="color: #666;">New Job Details Found</div>
+                        </div>
+                        <div style="padding: 15px; background: #fff3e0; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold; color: #e65100;">${data.skippedDuplicate}</div>
+                            <div style="color: #666;">Duplicates Skipped</div>
+                        </div>
+                    </div>
                     <p style="margin-top: 20px; color: #666;">
-                        Category patterns: ${['Job', 'LIVE JOBS', 'VACANCIES', 'NEW JOBS', 'Deadline Tomorrow', 'Internship Opportunity', 'Contractual Jobs', 'Part time Jobs', 'Overseas Jobs', 'Work From Home', 'Fresher Jobs'].join(', ')}
-                    </p>
-                    <p style="margin-top: 10px; color: #666;">
-                        Job detail pattern: https://hotjobs.bdjobs.com/jobs
+                        Job details pattern: https://bdjobs.com/h/details/{id}
                     </p>
                 </div>
             `;
@@ -404,7 +475,71 @@
             container.innerHTML = html;
         }
 
+        async function resetCategoryPages() {
+            const btn = document.getElementById('resetCategoryPages');
+            const status = document.getElementById('bdjobs-status');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Resetting...';
+            
+            status.style.display = 'block';
+            status.className = 'status info';
+            status.textContent = 'Resetting all category pages to not_visited...';
 
+            try {
+                const res = await fetch('/api/crawl/bdjobs/reset/category-pages', {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    status.className = 'status success';
+                    status.textContent = data.message;
+                } else {
+                    status.className = 'status error';
+                    status.textContent = data.error || 'Reset failed';
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = 'Error: ' + error.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Reset Category Pages';
+            }
+        }
+
+        async function resetJobDetailsPages() {
+            const btn = document.getElementById('resetJobDetailsPages');
+            const status = document.getElementById('bdjobs-status');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Resetting...';
+            
+            status.style.display = 'block';
+            status.className = 'status info';
+            status.textContent = 'Resetting all job details pages to not_visited...';
+
+            try {
+                const res = await fetch('/api/crawl/bdjobs/reset/job-details-pages', {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    status.className = 'status success';
+                    status.textContent = data.message;
+                } else {
+                    status.className = 'status error';
+                    status.textContent = data.error || 'Reset failed';
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = 'Error: ' + error.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Reset Job Details Pages';
+            }
+        }
 
 
 

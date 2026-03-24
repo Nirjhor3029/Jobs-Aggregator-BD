@@ -11,6 +11,11 @@ const isJobDetailPage = (url) => {
   return url.includes(BDJOBS_URLS.HOT_JOBS);
 };
 
+const isJobDetailsPage = (url) => {
+  if (!url) return false;
+  return url.includes('/h/details/') || url.match(/\/h\/details\/\d+/);
+};
+
 const categorizeLink = (link) => {
   const isCategory = isCategoryPage(link.text);
   const isJobDetail = isJobDetailPage(link.href);
@@ -38,6 +43,7 @@ const determinePageType = (url, content = '') => {
 module.exports = {
   isCategoryPage,
   isJobDetailPage,
+  isJobDetailsPage,
   categorizeLink,
   determinePageType
 };

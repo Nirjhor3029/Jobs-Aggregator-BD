@@ -83,6 +83,24 @@ class PageService {
     logger.info(`Deleted ${result.deletedCount} pages for ${jobPortal}`);
     return result;
   }
+
+  async resetAllPagesToNotVisited(jobPortal) {
+    const result = await Page.updateMany(
+      { job_portal: jobPortal },
+      { status: PAGE_STATUS.NOT_VISITED, visited_at: null }
+    );
+    logger.info(`Reset ${result.modifiedCount} pages to not_visited for ${jobPortal}`);
+    return result;
+  }
+
+  async resetAllJobDetailsToNotVisited(jobPortal) {
+    const result = await JobDetailsPage.updateMany(
+      { job_portal: jobPortal },
+      { status: PAGE_STATUS.NOT_VISITED, scraped_at: null }
+    );
+    logger.info(`Reset ${result.modifiedCount} job details pages to not_visited for ${jobPortal}`);
+    return result;
+  }
 }
 
 class JobDetailsPageService {

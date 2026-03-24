@@ -34,6 +34,17 @@ class BdjobsController {
     }
   }
 
+  async crawlCategoryPages(req, res) {
+    try {
+      logger.info('Crawling category pages to find job detail URLs...');
+      const result = await bdjobsService.crawlCategoryPages();
+      res.json(result);
+    } catch (error) {
+      logger.error('Error crawling category pages:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
   async getStats(req, res) {
     try {
       const stats = await bdjobsService.getStats();
@@ -51,6 +62,26 @@ class BdjobsController {
     } catch (error) {
       logger.error('Error clearing bdjobs data:', error);
       res.status(500).json({ error: error.message });
+    }
+  }
+
+  async resetCategoryPages(req, res) {
+    try {
+      const result = await bdjobsService.resetCategoryPagesToNotVisited();
+      res.json(result);
+    } catch (error) {
+      logger.error('Error resetting category pages:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async resetJobDetailsPages(req, res) {
+    try {
+      const result = await bdjobsService.resetAllJobDetailsToNotVisited();
+      res.json(result);
+    } catch (error) {
+      logger.error('Error resetting job details pages:', error);
+      res.status(500).json({ success: false, error: error.message });
     }
   }
 }

@@ -1,0 +1,210 @@
+PRD: Job Aggregator (Crawler + Scraper Engine)
+1. 🧭 Product Overview
+
+Product Name: Job Aggregator Engine (MVP)
+Type: Backend Service (No UI for now)
+
+Goal:
+Multiple job portals থেকে job URLs collect করা, scrape করা, structured data হিসেবে DB-তে store করা, এবং deduplicated job listing maintain করা।
+
+2. 🎯 Objectives
+Primary
+Multiple job sites crawl করা
+Job URLs extract করা
+Individual job pages scrape করা
+Structured data store করা
+Secondary
+Duplicate job remove করা
+Basic logging & monitoring
+Retry mechanism for failed scraping
+3. 🏗️ System Architecture
+[Cron/Scheduler]
+      ↓
+[Crawler Service] → Collect Job URLs
+      ↓
+[Queue System] (BullMQ / Redis)
+      ↓
+[Scraper Service] → Extract Job Data
+      ↓
+[Database] (MongoDB)
+4. ⚙️ Tech Stack
+Core
+Runtime: Node.js
+Language: JavaScript (or TypeScript preferred)
+Framework: Express.js (light API support)
+Scraping
+HTML Parser: Cheerio
+Browser Automation (fallback): Puppeteer / Playwright
+Queue
+BullMQ + Redis (important for scaling)
+Database
+MongoDB (best for flexible schema scraping data)
+5. 🔑 Core Modules
+5.1 Crawler Service
+Responsibility:
+Job listing pages crawl করা
+Job URLs collect করা
+Input:
+{
+  "source": "bdjobs",
+  "startUrl": "https://example.com/jobs"
+}
+Output:
+Job URLs list → queue তে push
+Features:
+Pagination handle করা
+Infinite scroll support (if needed via Puppeteer)
+Rate limiting
+Robots.txt respect (optional but good)
+5.2 Scraper Service
+Responsibility:
+Single job page scrape করা
+Extract Fields:
+{
+  "title": "",
+  "company": "",
+  "location": "",
+  "salary": "",
+  "jobType": "",
+  "postedDate": "",
+  "deadline": "",
+  "description": "",
+  "requirements": "",
+  "source": "",
+  "jobUrl": ""
+}
+Features:
+Site-specific parser support
+Fallback generic parser
+HTML → clean text
+5.3 Queue System
+Why:
+Prevent blocking
+Async scraping
+Retry system
+Job Types:
+crawl_jobs
+scrape_job
+5.4 Database Design (MongoDB)
+Collection: jobs
+{
+  "_id": ObjectId,
+  "title": "Software Engineer",
+  "company": "ABC Ltd",
+  "location": "Dhaka",
+  "salary": "50k-80k",
+  "jobType": "Full-time",
+  "postedDate": ISODate,
+  "deadline": ISODate,
+  "description": "...",
+  "requirements": "...",
+  "source": "bdjobs",
+  "jobUrl": "https://...",
+  "hash": "unique_hash",
+  "createdAt": ISODate,
+  "updatedAt": ISODate
+}
+Indexes:
+jobUrl (unique)
+hash (for duplicate detection)
+createdAt
+6. 🔄 Data Flow
+Scheduler triggers crawler
+Crawler:
+Fetch listing page
+Extract job URLs
+Push to queue
+Scraper:
+Consume job URL
+Extract data
+Store in DB
+7. 🔁 Deduplication Strategy
+
+Use:
+
+jobUrl unique index
+OR hash তৈরি করে:
+hash = sha256(title + company + location)
+8. ⏰ Scheduler
+
+Use:
+
+node-cron
+
+Example:
+
+every 30 minutes → crawl jobs
+9. 📡 Minimal API (Optional but useful)
+GET /jobs
+Return latest jobs
+GET /jobs/:id
+Single job
+GET /health
+Service status
+10. ⚠️ Error Handling
+Retry (3 times)
+Failed jobs → dead queue
+Logging (Winston / Pino)
+11. 📁 Suggested Folder Structure
+src/
+├── crawler/
+├── scraper/
+├── queue/
+├── jobs/ (queue processors)
+├── db/
+├── models/
+├── utils/
+├── config/
+├── scheduler/
+└── app.js
+12. 🔌 Multi-site Support Strategy
+
+Create config-based parser:
+
+sources = [
+  {
+    name: "bdjobs",
+    baseUrl: "...",
+    selectors: {
+      jobLink: ".job a",
+      title: ".title",
+      salary: ".salary"
+    }
+  }
+]
+13. 🚀 MVP Scope (Keep it simple)
+
+✅ 2–3 job sites
+✅ Static HTML scraping first
+❌ No login sites
+❌ No frontend
+❌ No AI parsing initially
+
+14. 🔮 Future Enhancements
+AI-based parsing (LLM)
+Job categorization
+Search API
+Frontend dashboard
+Salary normalization
+Notifications system
+15. 🧠 AI Prompt (Use this to generate code)
+Build a scalable Node.js job aggregator backend with the following requirements:
+
+- Use Express.js
+- Use MongoDB with Mongoose
+- Implement a crawler that extracts job URLs from listing pages
+- Use BullMQ with Redis for queue processing
+- Create a scraper service using Cheerio (fallback Puppeteer)
+- Store structured job data with deduplication
+- Add retry mechanism and logging
+- Modular architecture (crawler, scraper, queue, db)
+- Support multiple job sources using config-based selectors
+- Add a cron scheduler to trigger crawling every 30 minutes
+
+Generate clean production-ready code with folder structure.
+
+Job portals:
+1. https://bdjobs.com/h/ (1st target)
+2. https://skill.jobs/
+3. https://myjobs.com.bd/
+later we will increase the portal numbers

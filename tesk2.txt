@@ -1,0 +1,9 @@
+ok keep the PRD in your mind but do task as my instructions
+1. give me a button for crawl bdjobs. when i click 
+go to the link https://bdjobs.com/h/ and collect all the link/<a> / anchor tag href and store them into db the collection can be named as "pages" or as your wish. and fields need job_portal (bdjobs: it will help for filter), page_url & status (default 'not_visited')
+2. when you finished collecting all the page url from that 1st page then try to make a loop or traversing to all the page_url you already got into database (by filter job portal & status: not_visited) and visit them and make them visited and also collect more links and store to the db.
+3. when ever you collect a page try to find is it a salary details page or its a job listing page or any other page. 
+4. when you got any link before storing check it the link is broken or not rechable then skip from storing
+5. if the page is salary details page then store the links to job_details_pages with status (not_visited). we will visit them later on and scrap the data (but this is not now task)
+
+so we are planning to make a bdjobs crawler only.

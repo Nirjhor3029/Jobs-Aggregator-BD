@@ -1,2 +1,107 @@
-http://localhost:3002/ here "get job links from bdjobs" works perfectly.
-but when click 'categorize & store' it shows error: Route not found 
+m_source=play&utm_medium=google_oo&utm_campaign=GS106288
+]: Crawling category page: https://bdjobs.com/h/jobs?lang=en
+Loading https://bdjobs.com/h/jobs?lang=en...
+Processing page 1...
+Found 86 links on page 1, total: 86
+Looking for page 2 button...
+Next button found, disabled: null
+Navigating to page 2 via Next button...
+After click - active: 2, url: https://bdjobs.com/h/jobs?lang=en, debug: Found: 2
+Successfully navigated to page 2
+Processing page 2...
+Found 123 links on page 2, total: 209
+Looking for page 3 button...
+Next button found, disabled: null
+Navigating to page 3 via Next button...
+After click - active: 3, url: https://bdjobs.com/h/jobs?lang=en, debug: Found: 3
+Successfully navigated to page 3
+Processing page 3...
+Found 131 links on page 3, total: 340
+Looking for page 4 button...
+Next button found, disabled: null
+Navigating to page 4 via Next button...
+After click - active: 4, url: https://bdjobs.com/h/jobs?lang=en, debug: Found: 4
+Successfully navigated to page 4
+Processing page 4...
+Found 131 links on page 4, total: 471
+Looking for page 5 button...
+......
+.....
+......
+
+Successfully navigated to page 81
+Processing page 81...
+Found 121 links on page 81, total: 9804
+Looking for page 82 button...
+Next button found, disabled: null
+Navigating to page 82 via Next button...
+After click - active: 82, url: https://bdjobs.com/h/jobs?lang=en, debug: Found:
+82
+Successfully navigated to page 82
+Processing page 82...
+Found 121 links on page 82, total: 9925
+Looking for page 83 button...
+Next button found, disabled: null
+Navigating to page 83 via Next button...
+After click - active: 83, url: https://bdjobs.com/h/jobs?lang=en, debug: Found:
+83
+Successfully navigated to page 83
+Processing page 83...
+Found 87 links on page 83, total: 10012
+Looking for page 84 button...
+Next button found, disabled:
+Navigating to page 84 via Next button...
+]: Error crawling category page https://bdjobs.com/h/jobs?lang=en: elementHandle
+.click: Timeout 30000ms exceeded.
+Call log:
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    57 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+elementHandle.click: Timeout 30000ms exceeded.
+Call log:
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    57 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at Object.getLinks (E:\dev\projects\by-ai\job-aggregator\src\scrapers\bdjobs
+-playwright.js:99:25)
+    at async BdjobsService.crawlCategoryPages (E:\dev\projects\by-ai\job-aggrega
+tor\src\services\bdjobsService.js:181:23)
+    at async crawlCategoryPages (E:\dev\projects\by-ai\job-aggregator\src\contro
+llers\bdjobsController.js:40:22)
+]: Crawling category page: https://bdjobs.com/h/jobs
+Loading https://bdjobs.com/h/jobs...
+Processing page 1...
+Found 86 links on page 1, total: 86
+Looking for page 2 button...
+Next button found, disabled: null
+Navigating to page 2 via Next button...
+After click - active: 2, url: https://bdjobs.com/h/jobs, debug: Found: 2
+Successfully navigated to page 2
+Processing page 2...
+Found 88 links on page 2, total: 174
+Looking for page 3 button...
+Next button found, disabled: null
+Navigating to page 3 via Next button...
+

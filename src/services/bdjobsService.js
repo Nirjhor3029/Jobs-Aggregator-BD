@@ -1,6 +1,7 @@
 const { pageService, jobDetailsPageService } = require('./pageService');
 const bdjobsScraper = require('../scrapers/bdjobs');
 const bdjobsPlaywrightScraper = require('../scrapers/bdjobs-playwright');
+const scraperCheckpointService = require('./scraperCheckpointService');
 const { JOB_PORTALS, PAGE_STATUS, PAGE_TYPE, CRAWL_LIMITS } = require('../config/constants');
 const { categorizeLink, determinePageType, isJobDetailsPage } = require('../utils/helpers');
 const logger = require('../utils/logger');
@@ -257,6 +258,116 @@ class BdjobsService {
       message: `Reset ${result.modifiedCount} job details pages to not_visited`,
       resetCount: result.modifiedCount 
     };
+  }
+
+  async getCheckpointStatus(url = null) {
+    if (url) {
+      return await scraperCheckpointService.getCheckpointByUrl(url);
+    }
+    return await scraperCheckpointService.getActiveCheckpoint(JOB_PORTALS.BDJOBS);
+  }
+
+  async listAllCheckpoints(status = null) {
+    return await scraperCheckpointService.listCheckpoints(JOB_PORTALS.BDJOBS, status);
+  }
+
+  async resetCheckpoint(url) {
+    return await scraperCheckpointService.deleteCheckpoint(url);
+  }
+
+  async crawlWithCheckpoint(sourceUrl, options = {}) {
+    logger.info(`Starting checkpoint-aware crawl for: ${sourceUrl}`);
+    
+    const checkpoint = await scraperCheckpointService.getCheckpointByUrl(sourceUrl);
+    
+    if (checkpoint && checkpoint.status === 'completed') {
+      logger.info('This URL has already been fully scraped');
+      const links = await scraperCheckpointService.getAllLinks(checkpoint._id);
+      return {
+        success: true,
+        completed: true,
+        totalLinks: links.length,
+        message: 'Already completed'
+      };
+    }
+    
+    if (checkpoint && checkpoint.status === 'in_progress') {
+      logger.info(`Found in-progress checkpoint. Current page: ${checkpoint.current_page}`);
+    }
+    
+    let processedCount = 0;
+    let newJobDetailsFound = 0;
+    let skippedDuplicate = 0;
+    let errors = 0;
+
+    const onPageComplete = async (pageNum, links) => {
+      processedCount++;
+      
+      for (const link of links) {
+        try {
+          if (!link.isJobDetail) continue;
+
+          const exists = await jobDetailsPageService.exists(link.href);
+          if (exists) {
+            skippedDuplicate++;
+            continue;
+          }
+
+          const { created } = await jobDetailsPageService.create({
+            job_portal: JOB_PORTALS.BDJOBS,
+            page_url: link.href,
+            status: PAGE_STATUS.NOT_VISITED
+          });
+
+          if (created) {
+            newJobDetailsFound++;
+            logger.debug(`Found new job details page: ${link.href}`);
+          }
+
+        } catch (linkError) {
+          logger.error(`Error processing link ${link.href}:`, linkError);
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, CRAWL_LIMITS.REQUEST_DELAY_MS / 2));
+      }
+    };
+
+    try {
+      const allLinks = await bdjobsPlaywrightScraper.getLinks(sourceUrl, {
+        jobPortal: JOB_PORTALS.BDJOBS,
+        saveCheckpoint: true,
+        resumeFromCheckpoint: true,
+        maxPages: 100,
+        onPageComplete
+      });
+      
+      const finalCheckpoint = await scraperCheckpointService.getCheckpointByUrl(sourceUrl);
+      
+      return {
+        success: true,
+        completed: finalCheckpoint?.status === 'completed',
+        totalLinks: allLinks.length,
+        processedPages: processedCount,
+        newJobDetailsFound,
+        skippedDuplicate,
+        errors,
+        message: `Scraped ${allLinks.length} links, found ${newJobDetailsFound} new job detail URLs`
+      };
+      
+    } catch (error) {
+      logger.error(`Error in crawlWithCheckpoint: ${error.message}`);
+      await scraperCheckpointService.markFailed(sourceUrl, error.message);
+      
+      return {
+        success: false,
+        completed: false,
+        processedPages: processedCount,
+        newJobDetailsFound,
+        skippedDuplicate,
+        errors: errors + 1,
+        error: error.message
+      };
+    }
   }
 }
 

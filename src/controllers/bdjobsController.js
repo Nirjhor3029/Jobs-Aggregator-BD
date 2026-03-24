@@ -84,6 +84,61 @@ class BdjobsController {
       res.status(500).json({ success: false, error: error.message });
     }
   }
+
+  async getCheckpointStatus(req, res) {
+    try {
+      const { url } = req.query;
+      const checkpoint = await bdjobsService.getCheckpointStatus(url);
+      if (!checkpoint) {
+        return res.json({ success: true, checkpoint: null, message: 'No checkpoint found' });
+      }
+      res.json({ success: true, checkpoint });
+    } catch (error) {
+      logger.error('Error getting checkpoint status:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async listCheckpoints(req, res) {
+    try {
+      const { status } = req.query;
+      const checkpoints = await bdjobsService.listAllCheckpoints(status);
+      res.json({ success: true, checkpoints, count: checkpoints.length });
+    } catch (error) {
+      logger.error('Error listing checkpoints:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async resetCheckpoint(req, res) {
+    try {
+      const { url } = req.body;
+      if (!url) {
+        return res.status(400).json({ success: false, error: 'URL is required' });
+      }
+      const result = await bdjobsService.resetCheckpoint(url);
+      res.json({ success: true, message: 'Checkpoint reset successfully', result });
+    } catch (error) {
+      logger.error('Error resetting checkpoint:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
+
+  async crawlWithCheckpoint(req, res) {
+    try {
+      const { url } = req.body;
+      if (!url) {
+        return res.status(400).json({ success: false, error: 'URL is required' });
+      }
+      
+      logger.info(`Starting checkpoint-aware crawl for: ${url}`);
+      const result = await bdjobsService.crawlWithCheckpoint(url);
+      res.json(result);
+    } catch (error) {
+      logger.error('Error in checkpoint-aware crawl:', error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  }
 }
 
 module.exports = new BdjobsController();
